@@ -24,14 +24,14 @@ jobs:
 
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Get current tag for HEAD
               run: |
                   echo "CURRENT_TAG=$(git tag --points-at HEAD)" >> $GITHUB_ENV
 
             - name: Setup PHP
-              uses: shivammathur/setup-php@v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
               if: ${{ env.CURRENT_TAG != 'nightly' }}
               with:
                   php-version: latest
@@ -43,7 +43,7 @@ jobs:
               run: wp package install wp-cli/dist-archive-command:dev-main
 
             - name: Setup Node
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               if: ${{ env.CURRENT_TAG != 'nightly' }}
               with:
                   node-version-file: '.nvmrc'
@@ -74,7 +74,7 @@ jobs:
                         "version": "0.1.$CURRENT_DATE-${GITHUB_SHA::7}",
                         "url": "https://github.com/swissspidy/block-invokers",
                         "package": "https://swissspidy.github.io/block-invokers/nightly.zip",
-                        "tested": "6.6",
+                        "tested": "7.2",
                         "requires_php": "8.0",
                         "autoupdate": true
                     }
@@ -97,10 +97,10 @@ jobs:
 
             - name: Upload artifact
               if: ${{ env.CURRENT_TAG != 'nightly' }}
-              uses: actions/upload-pages-artifact@v5
+              uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
 
             - name: Delete existing release
-              uses: actions/github-script@v9
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
               if: ${{ env.CURRENT_TAG != 'nightly' }}
               with:
                   github-token: ${{secrets.GITHUB_TOKEN}}
@@ -138,4 +138,4 @@ jobs:
         steps:
             - name: Deploy to GitHub Pages
               id: deployment
-              uses: actions/deploy-pages@v5
+              uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
