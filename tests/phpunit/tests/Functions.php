@@ -206,8 +206,8 @@ class Test_Functions extends WP_UnitTestCase {
 			]
 		);
 
-		$this->assertStringContainsString( 'id="my-command-id"', $result );
-		$this->assertStringContainsString( 'data-wp-on--command="actions.handleCommand"', $result );
+		$this->assertStringContainsString( '<img id="my-command-id"', $result );
+		$this->assertTrue( wp_script_is( 'block-invokers-view', 'enqueued' ) );
 	}
 
 	/**

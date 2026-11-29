@@ -54,6 +54,9 @@ implements their proposed behavior itself:
 | Audio   | `--play-pause`, `--play`, `--pause`, `--toggle-muted` |
 | Image   | `--show-lightbox`, `--hide-lightbox`                  |
 
+The image commands open and close the core lightbox, so they only work for images with
+"Expand on click" enabled.
+
 Once those proposals land in the HTML spec and in browsers, the plugin can switch to the
 built-in command names.
 

@@ -165,6 +165,76 @@ describe( 'handleCommand', () => {
 		} );
 	} );
 
+	describe( 'image', () => {
+		/** @type {HTMLImageElement} */
+		let image;
+		/** @type {HTMLButtonElement} */
+		let trigger;
+		/** @type {HTMLElement} */
+		let overlay;
+		/** @type {HTMLButtonElement} */
+		let closeButton;
+
+		beforeEach( () => {
+			// Simplified version of the markup that core renders for an image
+			// block with the lightbox enabled.
+			document.body.innerHTML = `
+				<figure class="wp-block-image wp-lightbox-container">
+					<img id="my-image" src="image.jpg" alt="" />
+					<button class="lightbox-trigger" type="button"></button>
+				</figure>
+				<div class="wp-lightbox-overlay zoom">
+					<button type="button" class="wp-lightbox-close-button" data-wp-on--click="actions.hideLightbox"></button>
+				</div>
+			`;
+			image = document.querySelector( 'img' );
+			trigger = document.querySelector( '.lightbox-trigger' );
+			overlay = document.querySelector( '.wp-lightbox-overlay' );
+			closeButton = overlay.querySelector( 'button' );
+		} );
+
+		it( 'opens the lightbox via --show-lightbox', () => {
+			const onClick = vi.fn();
+			trigger.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--show-lightbox' );
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'closes an open lightbox via --hide-lightbox', () => {
+			const onClick = vi.fn();
+			closeButton.addEventListener( 'click', onClick );
+			overlay.classList.add( 'active' );
+			dispatchCommand( image, '--hide-lightbox' );
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'does nothing for --hide-lightbox when the lightbox is closed', () => {
+			const onClick = vi.fn();
+			closeButton.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--hide-lightbox' );
+			expect( onClick ).not.toHaveBeenCalled();
+		} );
+
+		it( 'does nothing for images without a lightbox', () => {
+			document.body.innerHTML =
+				'<figure><img src="image.jpg" alt="" /></figure>';
+			expect( () =>
+				dispatchCommand(
+					document.querySelector( 'img' ),
+					'--show-lightbox'
+				)
+			).not.toThrow();
+		} );
+
+		it( 'ignores unknown commands', () => {
+			const onClick = vi.fn();
+			trigger.addEventListener( 'click', onClick );
+			closeButton.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--toggle' );
+			expect( onClick ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	it( 'ignores events on non-HTML targets', () => {
 		expect( () =>
 			handleCommand( { target: null, command: '--toggle' } )

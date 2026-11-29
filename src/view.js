@@ -10,7 +10,39 @@
  */
 
 /**
- * Handles `command` events for `<details>`, `<video>`, and `<audio>` elements.
+ * Handles commands for the lightbox of an image block.
+ *
+ * The `core/image` Interactivity API store is private (locked), so its
+ * actions can't be called directly. Instead, this clicks the buttons that
+ * core renders for opening and closing the lightbox. This only works for
+ * images that have the lightbox ("Expand on click") enabled.
+ *
+ * @param {HTMLImageElement} image   Image element.
+ * @param {string}           command Command value.
+ */
+function handleImageCommand( image, command ) {
+	switch ( command ) {
+		case '--show-lightbox': {
+			/** @type {HTMLButtonElement|null|undefined} */
+			const trigger = image
+				.closest( '.wp-lightbox-container' )
+				?.querySelector( 'button.lightbox-trigger' );
+			trigger?.click();
+			break;
+		}
+		case '--hide-lightbox': {
+			/** @type {HTMLButtonElement|null} */
+			const closeButton = document.querySelector(
+				'.wp-lightbox-overlay.active button[data-wp-on--click="actions.hideLightbox"]'
+			);
+			closeButton?.click();
+			break;
+		}
+	}
+}
+
+/**
+ * Handles `command` events for `<details>`, `<video>`, `<audio>`, and image elements.
  *
  * @param {Event} event Command event with `command` and `source` properties.
  */
@@ -34,6 +66,11 @@ export function handleCommand( event ) {
 				break;
 		}
 
+		return;
+	}
+
+	if ( target instanceof HTMLImageElement ) {
+		handleImageCommand( target, event.command );
 		return;
 	}
 

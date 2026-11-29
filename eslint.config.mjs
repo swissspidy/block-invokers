@@ -54,20 +54,9 @@ export default [
 		},
 	},
 	{
-		files: [ 'src/**/*.js', 'script-modules/**/*.js' ],
+		files: [ 'src/**/*.js' ],
 		languageOptions: {
 			globals: globals.browser,
-		},
-	},
-	{
-		// Script modules provided by WordPress at runtime, not via npm.
-		files: [ 'script-modules/**/*.js' ],
-		rules: {
-			'import/no-unresolved': [
-				'error',
-				{ ignore: [ '^@wordpress/interactivity$' ] },
-			],
-			'import/no-extraneous-dependencies': 'off',
 		},
 	},
 	...wpPlugin.configs[ 'test-unit' ].map( ( config ) => ( {
