@@ -20,10 +20,10 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: '.nvmrc'
                   cache: npm
@@ -51,17 +51,17 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup PHP
-              uses: shivammathur/setup-php@v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
               with:
                   php-version: latest
                   coverage: none
                   tools: composer, cs2pr
 
             - name: Install PHP dependencies
-              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
+              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
               with:
                   composer-options: '--prefer-dist --no-scripts'
 
@@ -76,10 +76,10 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: '.nvmrc'
                   cache: npm
@@ -91,7 +91,7 @@ jobs:
               run: npm run test:unit -- --coverage
 
             - name: Upload code coverage report
-              uses: codecov/codecov-action@v7.1.1
+              uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
               if: ${{ always() && hashFiles('coverage/lcov.info') != '' }}
               with:
                   files: coverage/lcov.info
@@ -114,18 +114,22 @@ jobs:
                     - php: '8.4'
                       wordpress: 'latest'
                       coverage: false
+                    - php: '8.4'
+                      wordpress: '7.2-RC3'
+                      expected-version: '7.2-RC3'
+                      coverage: false
         steps:
             - name: Checkout
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
             - name: Setup Node
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version-file: '.nvmrc'
                   cache: npm
 
             - name: Setup PHP
-              uses: shivammathur/setup-php@v2
+              uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
               with:
                   php-version: ${{ matrix.php }}
                   coverage: none
@@ -135,7 +139,7 @@ jobs:
               run: npm ci
 
             - name: Install PHP dependencies
-              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
+              uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
               with:
                   composer-options: '--prefer-dist --no-scripts'
 
@@ -147,6 +151,17 @@ jobs:
               env:
                   WP_ENV_CORE: ${{ matrix.wordpress == 'latest' && 'WordPress/WordPress' || format('https://wordpress.org/wordpress-{0}.zip', matrix.wordpress) }}
                   WP_ENV_PHP_VERSION: ${{ matrix.php }}
+
+            - name: Verify WordPress version
+              run: |
+                  ACTUAL_WP_VERSION="$(./node_modules/.bin/wp-env run tests-cli wp core version | tail -n 1 | tr -d '[:space:]')"
+                  echo "Running WordPress $ACTUAL_WP_VERSION"
+                  if [ -n "$EXPECTED_WP_VERSION" ] && [ "$ACTUAL_WP_VERSION" != "$EXPECTED_WP_VERSION" ]; then
+                      echo "::error::Expected WordPress $EXPECTED_WP_VERSION, got $ACTUAL_WP_VERSION"
+                      exit 1
+                  fi
+              env:
+                  EXPECTED_WP_VERSION: ${{ matrix.expected-version }}
 
             - name: Create coverage output directory
               if: ${{ matrix.coverage }}
@@ -162,7 +177,7 @@ jobs:
                   ${{ matrix.coverage && '--coverage-clover artifacts/coverage.xml' || '' }}
 
             - name: Upload code coverage report
-              uses: codecov/codecov-action@v7.1.1
+              uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
               if: ${{ always() && matrix.coverage && hashFiles('artifacts/coverage.xml') != '' }}
               with:
                   files: artifacts/coverage.xml

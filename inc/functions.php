@@ -177,7 +177,8 @@ function add_command_attributes( $block_content, $block ) {
 			case 'core/image':
 				if ( $processor->next_tag( 'img' ) ) {
 					$processor->set_attribute( 'id', $block['attrs']['commandId'] );
-					$processor->set_attribute( 'data-wp-on--command', 'actions.handleCommand' );
+
+					wp_enqueue_script( 'block-invokers-view' );
 				}
 
 				break;
@@ -242,15 +243,6 @@ add_action( 'enqueue_block_editor_assets', __NAMESPACE__ . '\enqueue_block_edito
  * Registers assets for the frontend.
  */
 function register_frontend_assets() {
-	wp_deregister_script_module( '@wordpress/block-library/image/view' );
-
-	wp_register_script_module(
-		'@wordpress/block-library/image/view',
-		plugins_url( 'script-modules/image-view.js', __DIR__ ),
-		array( '@wordpress/interactivity' ),
-		filemtime( dirname( __DIR__ ) . '/script-modules/image-view.js' )
-	);
-
 	$asset_file = dirname( __DIR__ ) . '/build/polyfill.asset.php';
 	$asset      = is_readable( $asset_file ) ? require $asset_file : [];
 
@@ -274,8 +266,8 @@ function register_frontend_assets() {
 	$view_asset['version']      = $view_asset['version'] ?? '';
 
 	/*
-	 * Implements the custom commands for `<details>`, `<video>`, and `<audio>`
-	 * elements by listening to `command` events, which are dispatched either
+	 * Implements the custom commands for `<details>`, `<video>`, `<audio>`,
+	 * and image elements by listening to `command` events, which are dispatched either
 	 * natively (custom commands are part of the Invoker Commands API) or by
 	 * the polyfill in browsers without support.
 	 */

@@ -19,7 +19,7 @@ exports.interfaceVersion = 2;
  * @param {string}  source
  * @param {string}  file
  * @param {?Config} config
- * @return {{path: null, found: boolean}|{path: *, found: boolean}|{found: boolean}} Resolver result.
+ * @return {{path: null, found: boolean}|{path: string, found: boolean}|{found: boolean}} Resolver result.
  */
 exports.resolve = ( source, file, config = {} ) => {
 	const resolve = ( sourcePath ) =>

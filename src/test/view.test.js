@@ -1,3 +1,10 @@
+// @vitest-environment jsdom
+
+/**
+ * External dependencies
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 /**
  * Internal dependencies
  */
@@ -90,8 +97,8 @@ describe( 'handleCommand', () => {
 				value: paused,
 				configurable: true,
 			} );
-			media.play = jest.fn( () => Promise.resolve() );
-			media.pause = jest.fn();
+			media.play = vi.fn( () => Promise.resolve() );
+			media.pause = vi.fn();
 		}
 
 		beforeEach( () => {
@@ -148,13 +155,106 @@ describe( 'handleCommand', () => {
 
 		it( 'swallows play() rejections, e.g. from autoplay policies', async () => {
 			mockPlayback( true );
-			media.play = jest.fn( () =>
+			media.play = vi.fn( () =>
 				Promise.reject( new Error( 'NotAllowedError' ) )
 			);
 			dispatchCommand( media, '--play' );
 			// Flushes the rejection; the test fails on an unhandled one.
 			await new Promise( ( r ) => setTimeout( r, 0 ) );
 			expect( media.play ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+
+	describe( 'image', () => {
+		/** @type {HTMLImageElement} */
+		let image;
+		/** @type {HTMLButtonElement} */
+		let trigger;
+		/** @type {HTMLElement} */
+		let overlay;
+		/** @type {HTMLButtonElement} */
+		let closeButton;
+
+		beforeEach( () => {
+			// Simplified version of the markup that core renders for an image
+			// block with the lightbox enabled.
+			document.body.innerHTML = `
+				<figure class="wp-block-image wp-lightbox-container">
+					<img id="my-image" src="image.jpg" alt="" />
+					<button class="lightbox-trigger" type="button"></button>
+				</figure>
+				<div class="wp-lightbox-overlay zoom">
+					<button type="button" class="wp-lightbox-close-button" data-wp-on--click="actions.hideLightbox"></button>
+				</div>
+			`;
+			image = document.querySelector( 'img' );
+			trigger = document.querySelector( '.lightbox-trigger' );
+			overlay = document.querySelector( '.wp-lightbox-overlay' );
+			closeButton = overlay.querySelector( 'button' );
+		} );
+
+		it( 'opens the lightbox via --show-lightbox', () => {
+			const onClick = vi.fn();
+			trigger.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--show-lightbox' );
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'closes an open lightbox via --hide-lightbox', () => {
+			const onClick = vi.fn();
+			closeButton.addEventListener( 'click', onClick );
+			overlay.classList.add( 'active' );
+			dispatchCommand( image, '--hide-lightbox' );
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'closes an open lightbox via --hide-lightbox on WordPress before 7.0', () => {
+			// Before 7.0 the close button has the `close-button` class and the
+			// overlay itself handles the click.
+			document.body.innerHTML = `
+				<figure class="wp-block-image wp-lightbox-container">
+					<img src="image.jpg" alt="" />
+					<button class="lightbox-trigger" type="button"></button>
+				</figure>
+				<div class="wp-lightbox-overlay zoom active" data-wp-on-async--click="actions.hideLightbox">
+					<button type="button" class="close-button"></button>
+				</div>
+			`;
+			const onClick = vi.fn();
+			document
+				.querySelector( '.wp-lightbox-overlay' )
+				.addEventListener( 'click', onClick );
+			dispatchCommand(
+				document.querySelector( 'img' ),
+				'--hide-lightbox'
+			);
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'does nothing for --hide-lightbox when the lightbox is closed', () => {
+			const onClick = vi.fn();
+			closeButton.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--hide-lightbox' );
+			expect( onClick ).not.toHaveBeenCalled();
+		} );
+
+		it( 'does nothing for images without a lightbox', () => {
+			document.body.innerHTML =
+				'<figure><img src="image.jpg" alt="" /></figure>';
+			expect( () =>
+				dispatchCommand(
+					document.querySelector( 'img' ),
+					'--show-lightbox'
+				)
+			).not.toThrow();
+		} );
+
+		it( 'ignores unknown commands', () => {
+			const onClick = vi.fn();
+			trigger.addEventListener( 'click', onClick );
+			closeButton.addEventListener( 'click', onClick );
+			dispatchCommand( image, '--toggle' );
+			expect( onClick ).not.toHaveBeenCalled();
 		} );
 	} );
 
