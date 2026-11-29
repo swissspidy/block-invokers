@@ -24,16 +24,16 @@
 		"noFallthroughCasesInSwitch": true,
 		"verbatimModuleSyntax": true,
 		"moduleResolution": "bundler",
-		"esModuleInterop": false,
 		"resolveJsonModule": true,
 		"allowUnreachableCode": false,
 		"allowUnusedLabels": false,
 		"forceConsistentCasingInFileNames": true,
 		"noEmitOnError": true,
+		"skipLibCheck": true,
 		"pretty": true,
 		"sourceMap": true,
 		"typeRoots": [ "./@types", "./node_modules/@types" ],
-		"types": [ "jest", "node" ]
+		"types": [ "node" ]
 	},
 	"exclude": [ "packages/*/dist-types/**", "packages/*/dist/**" ]
 }

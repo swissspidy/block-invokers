@@ -47,19 +47,19 @@ Only the popover and dialog commands (`toggle-popover`, `show-popover`, `hide-po
 so this plugin uses custom (`--`-prefixed) commands — which _are_ part of the spec — and
 implements their proposed behavior itself:
 
-| Block   | Commands                                             |
-| ------- | ---------------------------------------------------- |
-| Details | `--toggle`, `--open`, `--close`                      |
+| Block   | Commands                                              |
+| ------- | ----------------------------------------------------- |
+| Details | `--toggle`, `--open`, `--close`                       |
 | Video   | `--play-pause`, `--play`, `--pause`, `--toggle-muted` |
 | Audio   | `--play-pause`, `--play`, `--pause`, `--toggle-muted` |
-| Image   | `--show-lightbox`, `--hide-lightbox`                 |
+| Image   | `--show-lightbox`, `--hide-lightbox`                  |
 
 Once those proposals land in the HTML spec and in browsers, the plugin can switch to the
 built-in command names.
 
 ## Development
 
-Requirements: Node.js 20+, PHP 8.0+, Composer, and Docker (for `wp-env`).
+Requirements: Node.js 24.18+ (or 26+) with npm 11.16+, PHP 8.0+, Composer, and Docker (for `wp-env`).
 
 ```bash
 npm install

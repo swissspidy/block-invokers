@@ -5,15 +5,13 @@
 /blueprints
 /node_modules
 /packages
-/patches
 /src
 /tests
 /vendor
 
 /.distignore
 /.editorconfig
-/.eslintignore
-/.eslintrc
+/eslint.config.mjs
 /.gitattributes
 /.gitignore
 /.markdownlint.json
@@ -33,6 +31,8 @@
 /phpunit.xml.dist
 /tsconfig.json
 /tsconfig.shared.json
+/vitest.config.mjs
 /webpack.config.js
 
 *.zip
+/coverage

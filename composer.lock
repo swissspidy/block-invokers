@@ -240,12 +240,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "1aa08bf07171e5237490f05e9db648f50abfce0a"
+                "reference": "377f3b96a04cfd9fc0a787daf34be7eddda0fdc0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/1aa08bf07171e5237490f05e9db648f50abfce0a",
-                "reference": "1aa08bf07171e5237490f05e9db648f50abfce0a",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/377f3b96a04cfd9fc0a787daf34be7eddda0fdc0",
+                "reference": "377f3b96a04cfd9fc0a787daf34be7eddda0fdc0",
                 "shasum": ""
             },
             "require": {
@@ -290,7 +290,7 @@
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
                 "source": "https://github.com/nikic/PHP-Parser/tree/master"
             },
-            "time": "2026-08-23T19:01:01+00:00"
+            "time": "2026-11-28T18:15:07+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -413,34 +413,40 @@
         },
         {
             "name": "php-stubs/wordpress-stubs",
-            "version": "v6.7.1",
+            "version": "dev-master",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-stubs/wordpress-stubs.git",
-                "reference": "83448e918bf06d1ed3d67ceb6a985fc266a02fd1"
+                "reference": "f1d0ac2584f434add83f976bc73f4d17a5267335"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/wordpress-stubs/zipball/83448e918bf06d1ed3d67ceb6a985fc266a02fd1",
-                "reference": "83448e918bf06d1ed3d67ceb6a985fc266a02fd1",
+                "url": "https://api.github.com/repos/php-stubs/wordpress-stubs/zipball/f1d0ac2584f434add83f976bc73f4d17a5267335",
+                "reference": "f1d0ac2584f434add83f976bc73f4d17a5267335",
                 "shasum": ""
+            },
+            "conflict": {
+                "phpdocumentor/reflection-docblock": "5.6.1"
             },
             "require-dev": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-                "nikic/php-parser": "^4.13",
+                "nikic/php-parser": "^5.5",
                 "php": "^7.4 || ^8.0",
-                "php-stubs/generator": "^0.8.3",
-                "phpdocumentor/reflection-docblock": "^5.4.1",
-                "phpstan/phpstan": "^1.11",
+                "php-stubs/generator": "^0.9",
+                "phpdocumentor/reflection-docblock": "^6.0",
+                "phpstan/phpdoc-parser": "^2.3",
+                "phpstan/phpstan": "^2.2",
                 "phpunit/phpunit": "^9.5",
-                "szepeviktor/phpcs-psr-12-neutron-hybrid-ruleset": "^1.1.1",
-                "wp-coding-standards/wpcs": "3.1.0 as 2.3.0"
+                "symfony/polyfill-php80": "*",
+                "szepeviktor/phpcs-psr-12-neutron-hybrid-ruleset": "^1.2",
+                "wp-coding-standards/wpcs": "3.4.1 as 2.3.0"
             },
             "suggest": {
                 "paragonie/sodium_compat": "Pure PHP implementation of libsodium",
                 "symfony/polyfill-php80": "Symfony polyfill backporting some PHP 8.0+ features to lower PHP versions",
                 "szepeviktor/phpstan-wordpress": "WordPress extensions for PHPStan"
             },
+            "default-branch": true,
             "type": "library",
             "notification-url": "https://packagist.org/downloads/",
             "license": [
@@ -455,9 +461,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/wordpress-stubs/issues",
-                "source": "https://github.com/php-stubs/wordpress-stubs/tree/v6.7.1"
+                "source": "https://github.com/php-stubs/wordpress-stubs/tree/master"
             },
-            "time": "2024-11-24T03:57:09+00:00"
+            "time": "2026-11-28T15:20:11+00:00"
         },
         {
             "name": "php-stubs/wordpress-tests-stubs",
@@ -465,16 +471,16 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-stubs/wordpress-tests-stubs.git",
-                "reference": "37cc3f2136034cc239149151933e1c5be6ce6103"
+                "reference": "79cfb62b195fc1595abeffae39337e8d99b1870b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-stubs/wordpress-tests-stubs/zipball/37cc3f2136034cc239149151933e1c5be6ce6103",
-                "reference": "37cc3f2136034cc239149151933e1c5be6ce6103",
+                "url": "https://api.github.com/repos/php-stubs/wordpress-tests-stubs/zipball/79cfb62b195fc1595abeffae39337e8d99b1870b",
+                "reference": "79cfb62b195fc1595abeffae39337e8d99b1870b",
                 "shasum": ""
             },
             "require-dev": {
-                "php": "^7.3 || ^8.0",
+                "php": "^7.4 || ^8.0",
                 "php-stubs/generator": "^0.8.0"
             },
             "suggest": {
@@ -496,9 +502,9 @@
             ],
             "support": {
                 "issues": "https://github.com/php-stubs/wordpress-tests-stubs/issues",
-                "source": "https://github.com/php-stubs/wordpress-tests-stubs/tree/v6.7.1"
+                "source": "https://github.com/php-stubs/wordpress-tests-stubs/tree/master"
             },
-            "time": "2024-11-23T22:07:27+00:00"
+            "time": "2026-11-20T11:10:25+00:00"
         },
         {
             "name": "phpcompatibility/php-compatibility",
@@ -719,23 +725,23 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHPCSExtra.git",
-                "reference": "79351d0c9d9149d894411b56667cb7f6636916f1"
+                "reference": "ca5f2960ad9556490b60f6d97247349e493d8b6d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHPCSExtra/zipball/79351d0c9d9149d894411b56667cb7f6636916f1",
-                "reference": "79351d0c9d9149d894411b56667cb7f6636916f1",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHPCSExtra/zipball/ca5f2960ad9556490b60f6d97247349e493d8b6d",
+                "reference": "ca5f2960ad9556490b60f6d97247349e493d8b6d",
                 "shasum": ""
             },
             "require": {
                 "php": ">=5.4",
                 "phpcsstandards/phpcsutils": "^1.2.3",
-                "squizlabs/php_codesniffer": "^3.13.5 || ^4.0.1"
+                "squizlabs/php_codesniffer": "^3.13.6 || ^4.0.2"
             },
             "require-dev": {
                 "php-parallel-lint/php-console-highlighter": "^1.0",
                 "php-parallel-lint/php-parallel-lint": "^1.4.0",
-                "phpcsstandards/phpcsdevcs": "^1.2.0",
+                "phpcsstandards/phpcsdevcs": "^1.3.1",
                 "phpcsstandards/phpcsdevtools": "^1.2.1",
                 "phpunit/phpunit": "^4.5 || ^5.0 || ^6.0 || ^7.0 || ^8.0 || ^9.3.4"
             },
@@ -794,7 +800,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-07-27T16:01:19+00:00"
+            "time": "2026-11-20T02:02:48+00:00"
         },
         {
             "name": "phpcsstandards/phpcsutils",
@@ -802,24 +808,24 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHPCSUtils.git",
-                "reference": "170d55931d3190a1feb35b7985a4b725094908c7"
+                "reference": "8f8580559d14c6fa9ed62a7dcafed1483dec0748"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHPCSUtils/zipball/170d55931d3190a1feb35b7985a4b725094908c7",
-                "reference": "170d55931d3190a1feb35b7985a4b725094908c7",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHPCSUtils/zipball/8f8580559d14c6fa9ed62a7dcafed1483dec0748",
+                "reference": "8f8580559d14c6fa9ed62a7dcafed1483dec0748",
                 "shasum": ""
             },
             "require": {
                 "dealerdirect/phpcodesniffer-composer-installer": "^0.4.1 || ^0.5 || ^0.6.2 || ^0.7 || ^1.0",
                 "php": ">=5.4",
-                "squizlabs/php_codesniffer": "^3.13.5 || ^4.0.1"
+                "squizlabs/php_codesniffer": "^3.13.6 || ^4.0.2"
             },
             "require-dev": {
                 "ext-filter": "*",
                 "php-parallel-lint/php-console-highlighter": "^1.0",
                 "php-parallel-lint/php-parallel-lint": "^1.4.0",
-                "phpcsstandards/phpcsdevcs": "^1.2.0",
+                "phpcsstandards/phpcsdevcs": "^1.3.1",
                 "yoast/phpunit-polyfills": "^1.1.0 || ^2.0.0 || ^3.0.0"
             },
             "default-branch": true,
@@ -888,7 +894,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-07-27T15:58:30+00:00"
+            "time": "2026-11-20T23:17:39+00:00"
         },
         {
             "name": "phpstan/extension-installer",
@@ -896,23 +902,23 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/phpstan/extension-installer.git",
-                "reference": "e7bd2bf9662c96368303a284be3f2079e204b341"
+                "reference": "3bdbef610e4b49fb6e2a514a98045e9ecab09262"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/extension-installer/zipball/e7bd2bf9662c96368303a284be3f2079e204b341",
-                "reference": "e7bd2bf9662c96368303a284be3f2079e204b341",
+                "url": "https://api.github.com/repos/phpstan/extension-installer/zipball/3bdbef610e4b49fb6e2a514a98045e9ecab09262",
+                "reference": "3bdbef610e4b49fb6e2a514a98045e9ecab09262",
                 "shasum": ""
             },
             "require": {
                 "composer-plugin-api": "^2.0",
-                "php": "^7.2 || ^8.0",
-                "phpstan/phpstan": "^1.12.0 || ^2.0"
+                "php": "^7.4 || ^8.0",
+                "phpstan/phpstan": "^2.0"
             },
             "require-dev": {
                 "composer/composer": "^2.0",
                 "php-parallel-lint/php-parallel-lint": "^1.2.0",
-                "phpstan/phpstan-strict-rules": "^0.11 || ^0.12 || ^1.0"
+                "phpstan/phpstan-strict-rules": "^2.0"
             },
             "default-branch": true,
             "type": "composer-plugin",
@@ -937,20 +943,15 @@
                 "issues": "https://github.com/phpstan/extension-installer/issues",
                 "source": "https://github.com/phpstan/extension-installer/tree/1.4.x"
             },
-            "time": "2024-09-06T14:27:20+00:00"
+            "time": "2026-11-28T12:04:28+00:00"
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.1.x-dev",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/phpstan/phpstan.git",
-                "reference": "e2b5a60866e92cc78c4dcc38fa82f592c15b62c6"
-            },
+            "version": "2.3.x-dev",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/e2b5a60866e92cc78c4dcc38fa82f592c15b62c6",
-                "reference": "e2b5a60866e92cc78c4dcc38fa82f592c15b62c6",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/a96d56c280dd408ec13a931405db6148f22a4363",
+                "reference": "a96d56c280dd408ec13a931405db6148f22a4363",
                 "shasum": ""
             },
             "require": {
@@ -974,6 +975,17 @@
             "license": [
                 "MIT"
             ],
+            "authors": [
+                {
+                    "name": "Ondřej Mirtes"
+                },
+                {
+                    "name": "Markus Staab"
+                },
+                {
+                    "name": "Vincent Langlet"
+                }
+            ],
             "description": "PHPStan - PHP Static Analysis Tool",
             "keywords": [
                 "dev",
@@ -996,7 +1008,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-01-22T12:37:57+00:00"
+            "time": "2026-11-28T22:42:24+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -1323,12 +1335,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "7df8892ad609276cd0119f0e6182530f28b9312c"
+                "reference": "b97edb10be67e3f1562f9a5d1298540752e22e59"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/7df8892ad609276cd0119f0e6182530f28b9312c",
-                "reference": "7df8892ad609276cd0119f0e6182530f28b9312c",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/b97edb10be67e3f1562f9a5d1298540752e22e59",
+                "reference": "b97edb10be67e3f1562f9a5d1298540752e22e59",
                 "shasum": ""
             },
             "require": {
@@ -1410,7 +1422,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-08-27T13:41:26+00:00"
+            "time": "2026-11-29T05:44:23+00:00"
         },
         {
             "name": "roave/security-advisories",
@@ -3299,12 +3311,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPCSStandards/PHP_CodeSniffer.git",
-                "reference": "b5ce04f12210b2fcb91fbcb9780d8fb0ffd07bea"
+                "reference": "cc5c81cc9c722a3450335e0506d7ee81b4a23111"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/b5ce04f12210b2fcb91fbcb9780d8fb0ffd07bea",
-                "reference": "b5ce04f12210b2fcb91fbcb9780d8fb0ffd07bea",
+                "url": "https://api.github.com/repos/PHPCSStandards/PHP_CodeSniffer/zipball/cc5c81cc9c722a3450335e0506d7ee81b4a23111",
+                "reference": "cc5c81cc9c722a3450335e0506d7ee81b4a23111",
                 "shasum": ""
             },
             "require": {
@@ -3370,7 +3382,7 @@
                     "type": "thanks_dev"
                 }
             ],
-            "time": "2026-08-01T18:58:12+00:00"
+            "time": "2026-11-25T00:24:01+00:00"
         },
         {
             "name": "szepeviktor/phpstan-wordpress",
@@ -3378,27 +3390,28 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/szepeviktor/phpstan-wordpress.git",
-                "reference": "22aaab0e052ca496868cd98ce4ea40b20f5e7061"
+                "reference": "44fe496f0e7cae2c11301ddab64077de420321ff"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/szepeviktor/phpstan-wordpress/zipball/22aaab0e052ca496868cd98ce4ea40b20f5e7061",
-                "reference": "22aaab0e052ca496868cd98ce4ea40b20f5e7061",
+                "url": "https://api.github.com/repos/szepeviktor/phpstan-wordpress/zipball/44fe496f0e7cae2c11301ddab64077de420321ff",
+                "reference": "44fe496f0e7cae2c11301ddab64077de420321ff",
                 "shasum": ""
             },
             "require": {
                 "php": "^7.4 || ^8.0",
-                "php-stubs/wordpress-stubs": "^6.6.2",
+                "php-stubs/wordpress-stubs": ">=6.6.2",
                 "phpstan/phpstan": "^2.0"
             },
             "require-dev": {
                 "composer/composer": "^2.1.14",
+                "composer/semver": "^3.4",
                 "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
                 "php-parallel-lint/php-parallel-lint": "^1.1",
                 "phpstan/phpstan-strict-rules": "^2.0",
                 "phpunit/phpunit": "^9.0",
                 "szepeviktor/phpcs-psr-12-neutron-hybrid-ruleset": "^1.0",
-                "wp-coding-standards/wpcs": "3.1.0 as 2.3.0"
+                "wp-coding-standards/wpcs": "3.4.1 as 2.3.0"
             },
             "suggest": {
                 "swissspidy/phpstan-no-private": "Detect usage of internal core functions, classes and methods"
@@ -3433,7 +3446,7 @@
                 "issues": "https://github.com/szepeviktor/phpstan-wordpress/issues",
                 "source": "https://github.com/szepeviktor/phpstan-wordpress/tree/2.x"
             },
-            "time": "2024-12-17T02:20:49+00:00"
+            "time": "2026-11-01T16:23:28+00:00"
         },
         {
             "name": "theseer/tokenizer",

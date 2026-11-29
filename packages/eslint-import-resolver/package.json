@@ -20,7 +20,7 @@
 		"url": "https://github.com/swissspidy/block-invokers/issues"
 	},
 	"engines": {
-		"node": ">=20"
+		"node": "^24.18.0 || >=26.0.0"
 	},
 	"main": "src/index.js",
 	"source": "src/index.js",
@@ -31,5 +31,8 @@
 	},
 	"dependencies": {
 		"eslint-import-resolver-node": "^0.4.0"
+	},
+	"devDependencies": {
+		"vitest": "^5.1.2"
 	}
 }

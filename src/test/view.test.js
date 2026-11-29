@@ -1,3 +1,10 @@
+// @vitest-environment jsdom
+
+/**
+ * External dependencies
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 /**
  * Internal dependencies
  */
@@ -90,8 +97,8 @@ describe( 'handleCommand', () => {
 				value: paused,
 				configurable: true,
 			} );
-			media.play = jest.fn( () => Promise.resolve() );
-			media.pause = jest.fn();
+			media.play = vi.fn( () => Promise.resolve() );
+			media.pause = vi.fn();
 		}
 
 		beforeEach( () => {
@@ -148,7 +155,7 @@ describe( 'handleCommand', () => {
 
 		it( 'swallows play() rejections, e.g. from autoplay policies', async () => {
 			mockPlayback( true );
-			media.play = jest.fn( () =>
+			media.play = vi.fn( () =>
 				Promise.reject( new Error( 'NotAllowedError' ) )
 			);
 			dispatchCommand( media, '--play' );
