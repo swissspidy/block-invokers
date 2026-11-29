@@ -31,9 +31,12 @@ function handleImageCommand( image, command ) {
 			break;
 		}
 		case '--hide-lightbox': {
+			// WordPress 7.0+ renders `.wp-lightbox-close-button`, older versions
+			// `.close-button`. Before 7.2 the button has no click handler of its
+			// own; the click bubbles up to the overlay, which closes the lightbox.
 			/** @type {HTMLButtonElement|null} */
 			const closeButton = document.querySelector(
-				'.wp-lightbox-overlay.active button[data-wp-on--click="actions.hideLightbox"]'
+				'.wp-lightbox-overlay.active :is(.wp-lightbox-close-button, .close-button)'
 			);
 			closeButton?.click();
 			break;

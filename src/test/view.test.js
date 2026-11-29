@@ -208,6 +208,29 @@ describe( 'handleCommand', () => {
 			expect( onClick ).toHaveBeenCalledTimes( 1 );
 		} );
 
+		it( 'closes an open lightbox via --hide-lightbox on WordPress before 7.0', () => {
+			// Before 7.0 the close button has the `close-button` class and the
+			// overlay itself handles the click.
+			document.body.innerHTML = `
+				<figure class="wp-block-image wp-lightbox-container">
+					<img src="image.jpg" alt="" />
+					<button class="lightbox-trigger" type="button"></button>
+				</figure>
+				<div class="wp-lightbox-overlay zoom active" data-wp-on-async--click="actions.hideLightbox">
+					<button type="button" class="close-button"></button>
+				</div>
+			`;
+			const onClick = vi.fn();
+			document
+				.querySelector( '.wp-lightbox-overlay' )
+				.addEventListener( 'click', onClick );
+			dispatchCommand(
+				document.querySelector( 'img' ),
+				'--hide-lightbox'
+			);
+			expect( onClick ).toHaveBeenCalledTimes( 1 );
+		} );
+
 		it( 'does nothing for --hide-lightbox when the lightbox is closed', () => {
 			const onClick = vi.fn();
 			closeButton.addEventListener( 'click', onClick );
