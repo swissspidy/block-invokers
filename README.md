@@ -29,33 +29,41 @@ Or install and activate the latest nightly build on your own WordPress website:
 The button block gets new `command` and `commandFor` attributes, mirroring the
 [`command`](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-command) and
 [`commandfor`](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-commandfor)
-HTML attributes. Blocks that can be controlled by a button (details, video, audio, image)
-expose the commands they support, and the editor UI lets you wire a button up to one of them.
+HTML attributes. Blocks that can be controlled by a button (group popovers, details, video,
+audio, image, or any third-party block declaring `supports.commands`) expose the commands they
+support, and the editor UI lets you wire a button up to one of them.
 
 ### Spec status
 
 The [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_Commands_API)
-(`command`/`commandfor` and `CommandEvent`) is part of the HTML spec and supported in
-Chrome 135+, Firefox 144+, and Safari 26.2+.
-The [invokers-polyfill](https://github.com/keithamus/invokers-polyfill) is loaded on the
-frontend for older browsers whenever a button uses commands.
+(`command`/`commandfor` and `CommandEvent`) is part of the HTML spec and
+[Baseline 2025 Newly available](https://web-platform-dx.github.io/web-features-explorer/features/invoker-commands/)
+(since December 2025), supported in Chrome/Edge 135+ (`request-close` in 139+),
+Firefox 144+, and Safari 26.2+.
+Whenever a button uses commands, a small feature-detection script conditionally loads
+[invokers-polyfill](https://github.com/keithamus/invokers-polyfill) only in browsers without
+native `HTMLButtonElement.prototype.commandForElement` support.
 
 Only the popover and dialog commands (`toggle-popover`, `show-popover`, `hide-popover`,
-`show-modal`, `close`, `request-close`) are built into HTML so far. The commands for
-`<details>` and media elements used by this plugin are still part of the
+`show-modal`, `close`, `request-close`) are built into HTML so far. Group blocks with Popover
+enabled use the built-in popover commands directly (requiring no custom frontend script in
+supporting browsers). The commands for `<details>` and media elements used by this plugin are
+still part of the
 [Open UI future invokers proposal](https://open-ui.org/components/future-invokers.explainer/),
 so this plugin uses custom (`--`-prefixed) commands — which _are_ part of the spec — and
-implements their proposed behavior itself:
+implements their proposed behavior and ARIA state synchronization itself:
 
 | Block   | Commands                                              |
 | ------- | ----------------------------------------------------- |
+| Group   | `toggle-popover`, `show-popover`, `hide-popover`      |
 | Details | `--toggle`, `--open`, `--close`                       |
 | Video   | `--play-pause`, `--play`, `--pause`, `--toggle-muted` |
 | Audio   | `--play-pause`, `--play`, `--pause`, `--toggle-muted` |
 | Image   | `--show-lightbox`, `--hide-lightbox`                  |
 
-The image commands open and close the core lightbox, so they only work for images with
-"Expand on click" enabled.
+The group popover commands require enabling Popover on the target group block, and the image
+commands open and close the core lightbox, so they only work for images with "Expand on click"
+enabled.
 
 Once those proposals land in the HTML spec and in browsers, the plugin can switch to the
 built-in command names.

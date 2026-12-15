@@ -7,11 +7,17 @@ import {
 	store as blockEditorStore,
 	BlockTitle,
 } from '@wordpress/block-editor';
-import { PanelBody, SelectControl } from '@wordpress/components';
+import { Notice, PanelBody, SelectControl } from '@wordpress/components';
 import { link } from '@wordpress/icons';
 import { useSelect, useDispatch } from '@wordpress/data';
 
 import type { BlockWithCommand } from './types';
+
+const INNER_TARGET_BLOCKS = new Set( [
+	'core/video',
+	'core/audio',
+	'core/image',
+] );
 
 // @ts-ignore
 export function ButtonControls( { attributes, setAttributes } ) {
@@ -55,7 +61,18 @@ export function ButtonControls( { attributes, setAttributes } ) {
 				)
 				.map( ( { name, clientId, attributes: blockAttributes } ) => ( {
 					clientId,
-					commandId: blockAttributes.commandId,
+					name,
+					anchor: INNER_TARGET_BLOCKS.has( name )
+						? undefined
+						: ( blockAttributes.anchor as string | undefined ),
+					commandId: blockAttributes.commandId as string | undefined,
+					lightboxEnabled: Boolean(
+						(
+							blockAttributes.lightbox as
+								{ enabled?: boolean } | undefined
+						 )?.enabled
+					),
+					popover: blockAttributes.popover as string | undefined,
 					commands: blockTypesWithCommands[ name ],
 				} ) );
 		},
@@ -63,8 +80,27 @@ export function ButtonControls( { attributes, setAttributes } ) {
 	);
 
 	const controlledBlock = blocksWithCommands.find(
-		( { commandId } ) => commandId === attributes.commandFor
+		( { anchor, commandId } ) =>
+			Boolean( attributes.commandFor ) &&
+			( commandId === attributes.commandFor ||
+				anchor === attributes.commandFor )
 	);
+
+	const selectableBlocks = blocksWithCommands.filter( ( block ) => {
+		if ( block.clientId === controlledBlock?.clientId ) {
+			return true;
+		}
+		if ( block.name === 'core/image' ) {
+			return block.lightboxEnabled;
+		}
+		if ( block.name === 'core/group' ) {
+			return block.popover === 'auto' || block.popover === 'manual';
+		}
+		return true;
+	} );
+
+	const isOrphanedTarget =
+		Boolean( attributes.commandFor ) && ! controlledBlock;
 
 	return (
 		<InspectorControls>
@@ -73,6 +109,33 @@ export function ButtonControls( { attributes, setAttributes } ) {
 				icon={ link }
 				title={ __( 'Commands', 'block-invokers' ) }
 			>
+				{ isOrphanedTarget && (
+					<Notice status="warning" isDismissible={ false }>
+						{ __(
+							'The target block is no longer available. Select another block or choose None to clear.',
+							'block-invokers'
+						) }
+					</Notice>
+				) }
+				{ controlledBlock?.name === 'core/image' &&
+					! controlledBlock.lightboxEnabled && (
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'Enable "Expand on click" on the target image block for lightbox commands to work.',
+								'block-invokers'
+							) }
+						</Notice>
+					) }
+				{ controlledBlock?.name === 'core/group' &&
+					controlledBlock.popover !== 'auto' &&
+					controlledBlock.popover !== 'manual' && (
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'Enable Popover on the target group block for popover commands to work.',
+								'block-invokers'
+							) }
+						</Notice>
+					) }
 				<SelectControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
@@ -82,7 +145,7 @@ export function ButtonControls( { attributes, setAttributes } ) {
 							label: __( 'None', 'block-invokers' ),
 							value: '',
 						},
-						...blocksWithCommands.map( ( { clientId } ) => ( {
+						...selectableBlocks.map( ( { clientId } ) => ( {
 							label: (
 								<BlockTitle clientId={ clientId } />
 							 ) as unknown as string,
@@ -100,14 +163,28 @@ export function ButtonControls( { attributes, setAttributes } ) {
 							return;
 						}
 
-						// TODO: Add commandId attribute to block, but without causing history update.
-						const commandId = blocksWithCommands.find(
+						const nextBlock = blocksWithCommands.find(
 							( { clientId } ) => clientId === value
-						)?.commandId;
-						const commandFor = commandId || uuidv4();
-						setAttributes( { commandFor } );
+						);
+						const existingId =
+							nextBlock?.anchor || nextBlock?.commandId;
+						const commandFor = existingId || uuidv4();
+						const hasCommand = Boolean(
+							attributes.command &&
+							nextBlock?.commands &&
+							Object.hasOwn(
+								nextBlock.commands,
+								attributes.command
+							)
+						);
+						setAttributes( {
+							commandFor,
+							...( hasCommand
+								? {}
+								: { command: '', tagName: 'a' } ),
+						} );
 
-						if ( ! commandId ) {
+						if ( ! existingId ) {
 							// This side effect should not create an undo level.
 							void __unstableMarkNextChangeAsNotPersistent();
 							void updateBlockAttributes( value, {
@@ -141,7 +218,7 @@ export function ButtonControls( { attributes, setAttributes } ) {
 						onChange={ ( value ) =>
 							setAttributes( {
 								command: value,
-								tagName: 'button',
+								tagName: value ? 'button' : 'a',
 							} )
 						}
 						help={ __(

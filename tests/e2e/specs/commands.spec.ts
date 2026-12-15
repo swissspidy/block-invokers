@@ -116,4 +116,67 @@ test.describe( 'Invoker commands', () => {
 			page.getByRole( 'combobox', { name: 'Command', exact: true } )
 		).toBeHidden();
 	} );
+
+	test( 'wires up a button to toggle a popover group block natively', async ( {
+		editor,
+		page,
+	} ) => {
+		await editor.insertBlock( {
+			name: 'core/group',
+			attributes: { popover: 'auto' },
+			innerBlocks: [
+				{
+					name: 'core/paragraph',
+					attributes: { content: 'Popover body' },
+				},
+			],
+		} );
+
+		await editor.insertBlock( {
+			name: 'core/buttons',
+			innerBlocks: [
+				{
+					name: 'core/button',
+					attributes: { text: 'Open popover' },
+				},
+			],
+		} );
+
+		await editor.canvas
+			.getByRole( 'document', { name: 'Block: Button', exact: true } )
+			.click();
+		await editor.openDocumentSettingsSidebar();
+
+		await page
+			.getByRole( 'combobox', { name: 'Block', exact: true } )
+			.selectOption( { index: 1 } );
+		await page
+			.getByRole( 'combobox', { name: 'Command', exact: true } )
+			.selectOption( 'toggle-popover' );
+
+		const postId = await editor.publishPost();
+		await page.goto( `/?p=${ postId }` );
+
+		const popover = page.locator( '.wp-block-group[popover="auto"]' );
+		const button = page.getByRole( 'button', {
+			name: 'Open popover',
+			exact: true,
+		} );
+
+		await expect( button ).toHaveAttribute( 'command', 'toggle-popover' );
+		await expect( button ).toHaveAttribute(
+			'commandfor',
+			( await popover.getAttribute( 'id' ) ) as string
+		);
+		await expect( popover ).toBeHidden();
+
+		await button.click();
+		await expect( popover ).toBeVisible();
+		await expect(
+			page.getByText( 'Popover body', { exact: true } )
+		).toBeVisible();
+
+		await button.click();
+		await expect( popover ).toBeHidden();
+	} );
 } );
