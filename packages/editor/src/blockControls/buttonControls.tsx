@@ -103,8 +103,7 @@ export function ButtonControls( { attributes, setAttributes } ) {
 	const controlledBlock = blocksWithCommands.find(
 		( { anchor, commandId } ) =>
 			Boolean( attributes.commandFor ) &&
-			( commandId === attributes.commandFor ||
-				anchor === attributes.commandFor )
+			( commandId || anchor ) === attributes.commandFor
 	);
 
 	const selectableBlocks = blocksWithCommands.filter( ( block ) => {
@@ -188,7 +187,7 @@ export function ButtonControls( { attributes, setAttributes } ) {
 							( { clientId } ) => clientId === value
 						);
 						const existingId =
-							nextBlock?.anchor || nextBlock?.commandId;
+							nextBlock?.commandId || nextBlock?.anchor;
 						const commandFor = existingId || uuidv4();
 						const hasCommand = Boolean(
 							attributes.command &&
