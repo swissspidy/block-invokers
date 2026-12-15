@@ -114,10 +114,6 @@ jobs:
                     - php: '8.4'
                       wordpress: 'latest'
                       coverage: false
-                    - php: '8.4'
-                      wordpress: '7.2-RC3'
-                      expected-version: '7.2-RC3'
-                      coverage: false
         steps:
             - name: Checkout
               uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
