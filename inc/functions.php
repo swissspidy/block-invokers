@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace BlockInvokers;
 
+use WP_Block_Type_Registry;
 use WP_HTML_Tag_Processor;
 
 /**
@@ -27,6 +28,34 @@ function add_commands_to_block_metadata( array $metadata ): array {
 				'type' => 'string',
 			];
 			break;
+
+		case 'core/group':
+			/*
+			 * Popover commands are built into the HTML spec and require no
+			 * custom JavaScript in supporting browsers.
+			 */
+			$metadata['supports']['commands']    = [
+				'toggle-popover' => [
+					'label'       => __( 'Toggle Popover', 'block-invokers' ),
+					'description' => __( 'If the popover is open, hide it, otherwise show it.', 'block-invokers' ),
+				],
+				'show-popover'   => [
+					'label'       => __( 'Show Popover', 'block-invokers' ),
+					'description' => __( 'If the popover is hidden, show it.', 'block-invokers' ),
+				],
+				'hide-popover'   => [
+					'label'       => __( 'Hide Popover', 'block-invokers' ),
+					'description' => __( 'If the popover is showing, hide it.', 'block-invokers' ),
+				],
+			];
+			$metadata['attributes']['popover']   = [
+				'type' => 'string',
+			];
+			$metadata['attributes']['commandId'] = [
+				'type' => 'string',
+			];
+			break;
+
 		case 'core/details':
 			/*
 			 * The `toggle`, `open`, and `close` commands for `<details>` are still
@@ -130,10 +159,32 @@ function add_commands_to_block_metadata( array $metadata ): array {
 			break;
 	}
 
+	if ( ! empty( $metadata['supports']['commands'] ) && ! isset( $metadata['attributes']['commandId'] ) ) {
+		$metadata['attributes']['commandId'] = [
+			'type' => 'string',
+		];
+	}
+
 	return $metadata;
 }
 
 add_filter( 'block_type_metadata', __NAMESPACE__ . '\add_commands_to_block_metadata' );
+
+/**
+ * Checks whether a commands map contains any custom (`--`-prefixed) commands.
+ *
+ * @param array<string, mixed> $commands Supported commands keyed by command name.
+ * @return bool Whether at least one custom command is present.
+ */
+function has_custom_commands( array $commands ): bool {
+	foreach ( array_keys( $commands ) as $command ) {
+		if ( str_starts_with( (string) $command, '--' ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
 
 /**
  * Filters rendered block markup to add necessary attributes for invokers.
@@ -143,61 +194,88 @@ add_filter( 'block_type_metadata', __NAMESPACE__ . '\add_commands_to_block_metad
  * @return string Filtered block markup.
  */
 function add_command_attributes( $block_content, $block ) {
-	if ( isset( $block['attrs']['commandId'] ) && '' !== $block['attrs']['commandId'] ) {
+	$block_name = $block['blockName'] ?? '';
 
-		$processor = new WP_HTML_Tag_Processor( $block_content );
-		switch ( $block['blockName'] ) {
-			case 'core/video':
-				if ( $processor->next_tag( 'video' ) ) {
-					$processor->set_attribute( 'id', $block['attrs']['commandId'] );
-
-					wp_enqueue_script( 'block-invokers-view' );
-				}
-
-				break;
-
-			case 'core/audio':
-				if ( $processor->next_tag( 'audio' ) ) {
-					$processor->set_attribute( 'id', $block['attrs']['commandId'] );
-
-					wp_enqueue_script( 'block-invokers-view' );
-				}
-
-				break;
-
-			case 'core/details':
-				if ( $processor->next_tag( 'details' ) ) {
-					$processor->set_attribute( 'id', $block['attrs']['commandId'] );
-
-					wp_enqueue_script( 'block-invokers-view' );
-				}
-
-				break;
-
-			case 'core/image':
-				if ( $processor->next_tag( 'img' ) ) {
-					$processor->set_attribute( 'id', $block['attrs']['commandId'] );
-
-					wp_enqueue_script( 'block-invokers-view' );
-				}
-
-				break;
-		}
-
-		return $processor->get_updated_html();
-	}
-
-	if ( 'core/button' === $block['blockName'] && isset( $block['attrs']['commandFor'], $block['attrs']['command'] ) && '' !== $block['attrs']['commandFor'] && '' !== $block['attrs']['command'] ) {
+	if ( 'core/button' === $block_name && isset( $block['attrs']['commandFor'], $block['attrs']['command'] ) && '' !== $block['attrs']['commandFor'] && '' !== $block['attrs']['command'] ) {
 		$processor = new WP_HTML_Tag_Processor( $block_content );
 
 		if ( $processor->next_tag( 'button' ) ) {
+			if ( null === $processor->get_attribute( 'type' ) ) {
+				$processor->set_attribute( 'type', 'button' );
+			}
+
+			$command = $block['attrs']['command'];
+
 			$processor->set_attribute( 'commandfor', $block['attrs']['commandFor'] );
-			$processor->set_attribute( 'command', $block['attrs']['command'] );
+			$processor->set_attribute( 'command', $command );
+
+			if ( str_starts_with( $command, '--' ) ) {
+				wp_enqueue_script( 'block-invokers-view' );
+
+				if ( null === $processor->get_attribute( 'aria-controls' ) ) {
+					$processor->set_attribute( 'aria-controls', $block['attrs']['commandFor'] );
+				}
+
+				if ( '--show-lightbox' === $command && null === $processor->get_attribute( 'aria-haspopup' ) ) {
+					$processor->set_attribute( 'aria-haspopup', 'dialog' );
+				}
+			}
 
 			wp_enqueue_script( 'block-invokers-polyfill' );
 		}
 
 		return $processor->get_updated_html();
+	}
+
+	$has_popover    = 'core/group' === $block_name && isset( $block['attrs']['popover'] ) && in_array( $block['attrs']['popover'], [ 'auto', 'manual' ], true );
+	$has_command_id = isset( $block['attrs']['commandId'] ) && '' !== $block['attrs']['commandId'];
+
+	if ( ! $has_popover && ! $has_command_id ) {
+		return $block_content;
+	}
+
+	$processor = new WP_HTML_Tag_Processor( $block_content );
+
+	if ( $has_popover && $processor->next_tag() ) {
+		$processor->set_attribute( 'popover', $block['attrs']['popover'] );
+
+		if ( $has_command_id ) {
+			$processor->set_attribute( 'id', $block['attrs']['commandId'] );
+		}
+
+		return $processor->get_updated_html();
+	}
+
+	if ( $has_command_id ) {
+		$core_target_tags = [
+			'core/video'   => 'video',
+			'core/audio'   => 'audio',
+			'core/details' => 'details',
+			'core/image'   => 'img',
+		];
+
+		if ( isset( $core_target_tags[ $block_name ] ) ) {
+			if ( $processor->next_tag( $core_target_tags[ $block_name ] ) ) {
+				$processor->set_attribute( 'id', $block['attrs']['commandId'] );
+
+				wp_enqueue_script( 'block-invokers-view' );
+			}
+
+			return $processor->get_updated_html();
+		}
+
+		$block_type = WP_Block_Type_Registry::get_instance()->get_registered( $block_name );
+		$commands   = $block_type->supports['commands'] ?? [];
+
+		if ( is_array( $commands ) && [] !== $commands && $processor->next_tag() ) {
+			$processor->set_attribute( 'id', $block['attrs']['commandId'] );
+
+			if ( has_custom_commands( $commands ) ) {
+				wp_enqueue_script( 'block-invokers-view' );
+			}
+
+			return $processor->get_updated_html();
+		}
 	}
 
 	return $block_content;

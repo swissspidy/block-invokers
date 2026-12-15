@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * Internal dependencies
  */
-import { handleCommand } from '../view';
+import { handleCommand, syncAllAriaStates } from '../view';
 
 /**
  * Minimal stand-in for the native CommandEvent, which jsdom does not implement.
@@ -268,5 +268,79 @@ describe( 'handleCommand', () => {
 		const div = document.createElement( 'div' );
 		document.body.append( div );
 		expect( () => dispatchCommand( div, '--toggle' ) ).not.toThrow();
+	} );
+
+	it( 'ignores canceled command events', () => {
+		const details = document.createElement( 'details' );
+		document.body.append( details );
+		const event = new CommandEvent( 'command', {
+			command: '--open',
+			cancelable: true,
+		} );
+		event.preventDefault();
+		details.dispatchEvent( event );
+		expect( details.open ).toBe( false );
+	} );
+
+	describe( 'ARIA state synchronization', () => {
+		it( 'syncs aria-expanded on details invoker buttons', () => {
+			document.body.innerHTML = `
+				<details id="faq-1"><summary>Question</summary>Answer</details>
+				<button type="button" commandfor="faq-1" command="--toggle">Toggle</button>
+			`;
+			const details = document.getElementById( 'faq-1' );
+			const button = document.querySelector( 'button' );
+
+			syncAllAriaStates();
+			expect( button.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+
+			dispatchCommand( details, '--toggle' );
+			expect( button.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+
+			details.open = false;
+			details.dispatchEvent( new Event( 'toggle' ) );
+			expect( button.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		} );
+
+		it( 'syncs aria-pressed on media toggle buttons', () => {
+			document.body.innerHTML = `
+				<video id="vid-1"></video>
+				<button type="button" commandfor="vid-1" command="--play-pause">Play</button>
+				<button type="button" commandfor="vid-1" command="--toggle-muted">Mute</button>
+			`;
+			const video = document.getElementById( 'vid-1' );
+			const playBtn = document.querySelector(
+				'button[command="--play-pause"]'
+			);
+			const muteBtn = document.querySelector(
+				'button[command="--toggle-muted"]'
+			);
+
+			Object.defineProperty( video, 'paused', {
+				value: true,
+				configurable: true,
+			} );
+
+			syncAllAriaStates();
+			expect( playBtn.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+			expect( muteBtn.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+
+			dispatchCommand( video, '--toggle-muted' );
+			expect( muteBtn.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+
+			Object.defineProperty( video, 'paused', {
+				value: false,
+				configurable: true,
+			} );
+			video.dispatchEvent( new Event( 'play' ) );
+			expect( playBtn.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+
+			Object.defineProperty( video, 'paused', {
+				value: true,
+				configurable: true,
+			} );
+			video.dispatchEvent( new Event( 'emptied' ) );
+			expect( playBtn.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
+		} );
 	} );
 } );

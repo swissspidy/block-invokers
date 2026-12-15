@@ -5,7 +5,7 @@ module.exports = {
 	...defaultConfig,
 	entry: {
 		editor: resolve( __dirname, 'packages/editor/src/index.tsx' ),
-		polyfill: require.resolve( 'invokers-polyfill' ),
+		polyfill: resolve( __dirname, 'src/polyfill.js' ),
 		view: resolve( __dirname, 'src/view.js' ),
 	},
 	output: {
