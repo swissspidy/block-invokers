@@ -24,8 +24,6 @@ jobs:
             matrix:
                 include:
                     - wordpress: 'latest'
-                    - wordpress: '7.2-RC3'
-                      expected-version: '7.2-RC3'
 
         steps:
             - name: Checkout
