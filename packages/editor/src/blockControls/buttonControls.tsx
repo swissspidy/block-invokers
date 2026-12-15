@@ -100,11 +100,26 @@ export function ButtonControls( { attributes, setAttributes } ) {
 		[ allClientIds, blockTypesWithCommands ]
 	);
 
-	const controlledBlock = blocksWithCommands.find(
-		( { anchor, commandId } ) =>
-			Boolean( attributes.commandFor ) &&
-			( commandId || anchor ) === attributes.commandFor
-	);
+	const targetIdCounts = new Map< string, number >();
+	for ( const block of blocksWithCommands ) {
+		const effectiveId = block.commandId || block.anchor;
+		if ( effectiveId ) {
+			targetIdCounts.set(
+				effectiveId,
+				( targetIdCounts.get( effectiveId ) ?? 0 ) + 1
+			);
+		}
+	}
+
+	const matchingBlocks = attributes.commandFor
+		? blocksWithCommands.filter(
+				( { anchor, commandId } ) =>
+					( commandId || anchor ) === attributes.commandFor
+			)
+		: [];
+
+	const isAmbiguousTarget = matchingBlocks.length > 1;
+	const controlledBlock = isAmbiguousTarget ? undefined : matchingBlocks[ 0 ];
 
 	const selectableBlocks = blocksWithCommands.filter( ( block ) => {
 		if ( block.clientId === controlledBlock?.clientId ) {
@@ -120,7 +135,9 @@ export function ButtonControls( { attributes, setAttributes } ) {
 	} );
 
 	const isOrphanedTarget =
-		Boolean( attributes.commandFor ) && ! controlledBlock;
+		Boolean( attributes.commandFor ) &&
+		! controlledBlock &&
+		! isAmbiguousTarget;
 
 	return (
 		<InspectorControls>
@@ -129,6 +146,14 @@ export function ButtonControls( { attributes, setAttributes } ) {
 				icon={ link }
 				title={ __( 'Commands', 'block-invokers' ) }
 			>
+				{ isAmbiguousTarget && (
+					<Notice status="warning" isDismissible={ false }>
+						{ __(
+							'Multiple blocks share the same HTML anchor. Give each target block a unique anchor or reselect the target block.',
+							'block-invokers'
+						) }
+					</Notice>
+				) }
 				{ isOrphanedTarget && (
 					<Notice status="warning" isDismissible={ false }>
 						{ __(
@@ -186,8 +211,13 @@ export function ButtonControls( { attributes, setAttributes } ) {
 						const nextBlock = blocksWithCommands.find(
 							( { clientId } ) => clientId === value
 						);
-						const existingId =
-							nextBlock?.commandId || nextBlock?.anchor;
+						const uniqueAnchor =
+							nextBlock?.anchor &&
+							( targetIdCounts.get( nextBlock.anchor ) ?? 0 ) ===
+								1
+								? nextBlock.anchor
+								: undefined;
+						const existingId = nextBlock?.commandId || uniqueAnchor;
 						const commandFor = existingId || uuidv4();
 						const hasCommand = Boolean(
 							attributes.command &&
