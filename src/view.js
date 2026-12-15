@@ -49,11 +49,17 @@ function getInvokersFor( element, commands ) {
 /**
  * Synchronizes `aria-expanded` on buttons controlling a `<details>` element.
  *
- * @param {HTMLDetailsElement} details Details element.
+ * @param {HTMLDetailsElement}  details   Details element.
+ * @param {HTMLButtonElement[]} [buttons] Pre-collected buttons targeting `details`.
  */
-export function syncDetailsAria( details ) {
+export function syncDetailsAria( details, buttons ) {
 	const expanded = String( details.open );
-	for ( const button of getInvokersFor( details, DETAILS_COMMANDS ) ) {
+	const invokers = buttons
+		? buttons.filter( ( button ) =>
+				DETAILS_COMMANDS.has( button.getAttribute( 'command' ) || '' )
+			)
+		: getInvokersFor( details, DETAILS_COMMANDS );
+	for ( const button of invokers ) {
 		button.setAttribute( 'aria-expanded', expanded );
 	}
 }
@@ -61,22 +67,27 @@ export function syncDetailsAria( details ) {
 /**
  * Synchronizes `aria-pressed` on toggle buttons controlling a media element.
  *
- * @param {HTMLMediaElement} media Video or audio element.
+ * @param {HTMLMediaElement}    media     Video or audio element.
+ * @param {HTMLButtonElement[]} [buttons] Pre-collected buttons targeting `media`.
  */
-export function syncMediaAria( media ) {
-	const playPauseButtons = getInvokersFor(
-		media,
-		new Set( [ '--play-pause' ] )
-	);
+export function syncMediaAria( media, buttons ) {
+	const playPauseButtons = buttons
+		? buttons.filter(
+				( button ) =>
+					button.getAttribute( 'command' ) === '--play-pause'
+			)
+		: getInvokersFor( media, new Set( [ '--play-pause' ] ) );
 	const isPlaying = String( ! media.paused );
 	for ( const button of playPauseButtons ) {
 		button.setAttribute( 'aria-pressed', isPlaying );
 	}
 
-	const muteButtons = getInvokersFor(
-		media,
-		new Set( [ '--toggle-muted' ] )
-	);
+	const muteButtons = buttons
+		? buttons.filter(
+				( button ) =>
+					button.getAttribute( 'command' ) === '--toggle-muted'
+			)
+		: getInvokersFor( media, new Set( [ '--toggle-muted' ] ) );
 	const isMuted = String( media.muted );
 	for ( const button of muteButtons ) {
 		button.setAttribute( 'aria-pressed', isMuted );
@@ -88,25 +99,36 @@ export function syncMediaAria( media ) {
  */
 export function syncAllAriaStates() {
 	const buttons = document.querySelectorAll( 'button[commandfor][command]' );
-	/** @type {Set<HTMLElement>} */
-	const seen = new Set();
+	/** @type {Map<string, HTMLButtonElement[]>} */
+	const byTargetId = new Map();
 
 	for ( const button of buttons ) {
+		if ( ! ( button instanceof HTMLButtonElement ) ) {
+			continue;
+		}
 		const targetId = button.getAttribute( 'commandfor' );
 		if ( ! targetId ) {
 			continue;
 		}
 
+		const group = byTargetId.get( targetId );
+		if ( group ) {
+			group.push( button );
+		} else {
+			byTargetId.set( targetId, [ button ] );
+		}
+	}
+
+	for ( const [ targetId, group ] of byTargetId ) {
 		const target = document.getElementById( targetId );
-		if ( ! target || seen.has( target ) ) {
+		if ( ! target ) {
 			continue;
 		}
-		seen.add( target );
 
 		if ( target instanceof HTMLDetailsElement ) {
-			syncDetailsAria( target );
+			syncDetailsAria( target, group );
 		} else if ( target instanceof HTMLMediaElement ) {
-			syncMediaAria( target );
+			syncMediaAria( target, group );
 		}
 	}
 }
@@ -237,7 +259,13 @@ document.addEventListener(
 	true
 );
 
-for ( const mediaEvent of [ 'play', 'pause', 'ended', 'volumechange' ] ) {
+for ( const mediaEvent of [
+	'play',
+	'pause',
+	'ended',
+	'emptied',
+	'volumechange',
+] ) {
 	document.addEventListener(
 		mediaEvent,
 		( event ) => {

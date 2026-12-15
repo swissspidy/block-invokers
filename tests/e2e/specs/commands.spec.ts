@@ -179,4 +179,73 @@ test.describe( 'Invoker commands', () => {
 		await button.click();
 		await expect( popover ).toBeHidden();
 	} );
+
+	test( 'syncs --play-pause aria-pressed when a playing video is emptied via load()', async ( {
+		editor,
+		page,
+	} ) => {
+		await editor.insertBlock( {
+			name: 'core/video',
+			attributes: {
+				src: 'about:blank',
+				muted: true,
+			},
+		} );
+
+		await editor.insertBlock( {
+			name: 'core/buttons',
+			innerBlocks: [
+				{
+					name: 'core/button',
+					attributes: { text: 'Play/Pause' },
+				},
+			],
+		} );
+
+		await editor.canvas
+			.getByRole( 'document', { name: 'Block: Button', exact: true } )
+			.click();
+		await editor.openDocumentSettingsSidebar();
+
+		await page
+			.getByRole( 'combobox', { name: 'Block', exact: true } )
+			.selectOption( { index: 1 } );
+		await page
+			.getByRole( 'combobox', { name: 'Command', exact: true } )
+			.selectOption( '--play-pause' );
+
+		const postId = await editor.publishPost();
+		await page.goto( `/?p=${ postId }` );
+
+		const video = page.locator( 'figure.wp-block-video video' );
+		const button = page.getByRole( 'button', {
+			name: 'Play/Pause',
+			exact: true,
+		} );
+
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'false' );
+
+		// Attach a live canvas stream so the browser genuinely plays the video.
+		await video.evaluate( ( el: HTMLVideoElement ) => {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 16;
+			canvas.height = 16;
+			const ctx = canvas.getContext( '2d' );
+			ctx?.fillRect( 0, 0, 16, 16 );
+			el.muted = true;
+			el.srcObject = canvas.captureStream( 5 );
+		} );
+
+		await button.click();
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'true' );
+
+		// Calling load() on a playing video pauses it and fires `emptied` (not `pause`).
+		await video.evaluate( ( el: HTMLVideoElement ) => {
+			el.srcObject = null;
+			el.load();
+		} );
+
+		await expect( video ).toHaveJSProperty( 'paused', true );
+		await expect( button ).toHaveAttribute( 'aria-pressed', 'false' );
+	} );
 } );

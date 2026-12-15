@@ -40,7 +40,7 @@ The [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invo
 [Baseline 2025 Newly available](https://web-platform-dx.github.io/web-features-explorer/features/invoker-commands/)
 (since December 2025), supported in Chrome/Edge 135+ (`request-close` in 139+),
 Firefox 144+, and Safari 26.2+.
-Whenever a button uses commands, a small feature-detection script conditionally loads
+Whenever a button uses commands, a lightweight loader dynamically imports
 [invokers-polyfill](https://github.com/keithamus/invokers-polyfill) only in browsers without
 native `HTMLButtonElement.prototype.commandForElement` support.
 

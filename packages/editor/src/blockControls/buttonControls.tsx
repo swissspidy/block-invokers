@@ -51,7 +51,23 @@ export function ButtonControls( { attributes, setAttributes } ) {
 
 	const blocksWithCommands = useSelect(
 		( select ) => {
-			const { getBlock } = select( blockEditorStore );
+			const { getBlock, getSettings } = select( blockEditorStore );
+			const features = (
+				getSettings() as {
+					__experimentalFeatures?: {
+						lightbox?: { enabled?: boolean };
+						blocks?: {
+							'core/image'?: {
+								lightbox?: { enabled?: boolean };
+							};
+						};
+					};
+				}
+			 ).__experimentalFeatures;
+			const globalLightboxEnabled = Boolean(
+				features?.blocks?.[ 'core/image' ]?.lightbox?.enabled ??
+				features?.lightbox?.enabled
+			);
 
 			return allClientIds
 				.map( ( clientId ) => getBlock( clientId ) )
@@ -59,22 +75,27 @@ export function ButtonControls( { attributes, setAttributes } ) {
 				.filter( ( { name } ) =>
 					Object.hasOwn( blockTypesWithCommands, name )
 				)
-				.map( ( { name, clientId, attributes: blockAttributes } ) => ( {
-					clientId,
-					name,
-					anchor: INNER_TARGET_BLOCKS.has( name )
-						? undefined
-						: ( blockAttributes.anchor as string | undefined ),
-					commandId: blockAttributes.commandId as string | undefined,
-					lightboxEnabled: Boolean(
-						(
-							blockAttributes.lightbox as
-								{ enabled?: boolean } | undefined
-						 )?.enabled
-					),
-					popover: blockAttributes.popover as string | undefined,
-					commands: blockTypesWithCommands[ name ],
-				} ) );
+				.map( ( { name, clientId, attributes: blockAttributes } ) => {
+					const blockLightbox = blockAttributes.lightbox as
+						{ enabled?: boolean } | undefined;
+					const lightboxEnabled =
+						typeof blockLightbox?.enabled === 'boolean'
+							? blockLightbox.enabled
+							: globalLightboxEnabled;
+
+					return {
+						clientId,
+						name,
+						anchor: INNER_TARGET_BLOCKS.has( name )
+							? undefined
+							: ( blockAttributes.anchor as string | undefined ),
+						commandId: blockAttributes.commandId as
+							string | undefined,
+						lightboxEnabled,
+						popover: blockAttributes.popover as string | undefined,
+						commands: blockTypesWithCommands[ name ],
+					};
+				} );
 		},
 		[ allClientIds, blockTypesWithCommands ]
 	);

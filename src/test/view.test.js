@@ -334,6 +334,13 @@ describe( 'handleCommand', () => {
 			} );
 			video.dispatchEvent( new Event( 'play' ) );
 			expect( playBtn.getAttribute( 'aria-pressed' ) ).toBe( 'true' );
+
+			Object.defineProperty( video, 'paused', {
+				value: true,
+				configurable: true,
+			} );
+			video.dispatchEvent( new Event( 'emptied' ) );
+			expect( playBtn.getAttribute( 'aria-pressed' ) ).toBe( 'false' );
 		} );
 	} );
 } );

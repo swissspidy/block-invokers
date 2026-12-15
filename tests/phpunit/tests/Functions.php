@@ -13,7 +13,6 @@ use WP_UnitTestCase;
 
 use function BlockInvokers\add_command_attributes;
 use function BlockInvokers\add_commands_to_block_metadata;
-use function BlockInvokers\print_polyfill_loader;
 use function BlockInvokers\register_frontend_assets;
 
 /**
@@ -31,7 +30,6 @@ class Test_Functions extends WP_UnitTestCase {
 		parent::set_up();
 
 		unset( $GLOBALS['wp_scripts'], $GLOBALS['wp_script_modules'] );
-		remove_action( 'wp_footer', 'BlockInvokers\print_polyfill_loader' );
 
 		register_frontend_assets();
 	}
@@ -43,7 +41,6 @@ class Test_Functions extends WP_UnitTestCase {
 	 */
 	public function tear_down(): void {
 		unset( $GLOBALS['wp_scripts'], $GLOBALS['wp_script_modules'] );
-		remove_action( 'wp_footer', 'BlockInvokers\print_polyfill_loader' );
 
 		parent::tear_down();
 	}
@@ -212,19 +209,38 @@ class Test_Functions extends WP_UnitTestCase {
 	}
 
 	/**
-	 * @covers \BlockInvokers\add_command_attributes
+	 * @covers \BlockInvokers\add_commands_to_block_metadata
 	 */
-	public function test_add_command_attributes_preserves_existing_id(): void {
-		$result = add_command_attributes(
-			'<details id="existing-anchor" class="wp-block-details"><summary>More</summary>Hidden</details>',
+	public function test_add_commands_to_block_metadata_third_party_gets_command_id(): void {
+		$metadata = add_commands_to_block_metadata(
 			[
-				'blockName' => 'core/details',
-				'attrs'     => [ 'commandId' => 'my-command-id' ],
+				'name'     => 'test/dialog',
+				'supports' => [
+					'commands' => [
+						'show-modal' => [ 'label' => 'Show Modal' ],
+					],
+				],
 			]
 		);
 
-		$this->assertStringContainsString( 'id="existing-anchor"', $result );
-		$this->assertStringNotContainsString( 'my-command-id', $result );
+		$this->assertArrayHasKey( 'commandId', $metadata['attributes'] );
+		$this->assertSame( [ 'type' => 'string' ], $metadata['attributes']['commandId'] );
+	}
+
+	/**
+	 * @covers \BlockInvokers\add_command_attributes
+	 */
+	public function test_add_command_attributes_preserves_anchor_without_command_id(): void {
+		$content = '<details id="existing-anchor" class="wp-block-details"><summary>More</summary>Hidden</details>';
+		$result  = add_command_attributes(
+			$content,
+			[
+				'blockName' => 'core/details',
+				'attrs'     => [],
+			]
+		);
+
+		$this->assertSame( $content, $result );
 	}
 
 	/**
@@ -312,8 +328,30 @@ class Test_Functions extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'commandfor="my-command-id"', $result );
 		$this->assertStringContainsString( 'command="--toggle"', $result );
 		$this->assertStringContainsString( 'aria-controls="my-command-id"', $result );
-		$this->assertFalse( wp_script_is( 'block-invokers-polyfill', 'enqueued' ) );
-		$this->assertNotFalse( has_action( 'wp_footer', 'BlockInvokers\print_polyfill_loader' ) );
+		$this->assertTrue( wp_script_is( 'block-invokers-polyfill', 'enqueued' ) );
+		$this->assertTrue( wp_script_is( 'block-invokers-view', 'enqueued' ) );
+	}
+
+	/**
+	 * @covers \BlockInvokers\add_command_attributes
+	 */
+	public function test_add_command_attributes_button_builtin_command_does_not_enqueue_view(): void {
+		$result = add_command_attributes(
+			'<div class="wp-block-button"><button type="button" class="wp-block-button__link">Open</button></div>',
+			[
+				'blockName' => 'core/button',
+				'attrs'     => [
+					'command'    => 'toggle-popover',
+					'commandFor' => 'my-popover',
+				],
+			]
+		);
+
+		$this->assertStringContainsString( 'commandfor="my-popover"', $result );
+		$this->assertStringContainsString( 'command="toggle-popover"', $result );
+		$this->assertStringNotContainsString( 'aria-controls=', $result );
+		$this->assertTrue( wp_script_is( 'block-invokers-polyfill', 'enqueued' ) );
+		$this->assertFalse( wp_script_is( 'block-invokers-view', 'enqueued' ) );
 	}
 
 	/**
@@ -333,18 +371,6 @@ class Test_Functions extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'aria-controls="my-image"', $result );
 		$this->assertStringContainsString( 'aria-haspopup="dialog"', $result );
-	}
-
-	/**
-	 * @covers \BlockInvokers\print_polyfill_loader
-	 */
-	public function test_print_polyfill_loader_outputs_feature_detection(): void {
-		$output = get_echo( static function (): void {
-			print_polyfill_loader();
-		} );
-
-		$this->assertStringContainsString( 'commandForElement', $output );
-		$this->assertStringContainsString( 'build/polyfill.js', $output );
 	}
 
 	/**
@@ -383,7 +409,7 @@ class Test_Functions extends WP_UnitTestCase {
 
 		$this->assertSame( $content, $result );
 		$this->assertFalse( wp_script_is( 'block-invokers-polyfill', 'enqueued' ) );
-		$this->assertFalse( has_action( 'wp_footer', 'BlockInvokers\print_polyfill_loader' ) );
+		$this->assertFalse( wp_script_is( 'block-invokers-view', 'enqueued' ) );
 	}
 
 	/**
