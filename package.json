@@ -35,7 +35,7 @@
 		"@wordpress/dependency-extraction-webpack-plugin": "^7.2.0",
 		"@wordpress/e2e-test-utils-playwright": "^3.3.0",
 		"@wordpress/env": "^12.2.0",
-		"@wordpress/eslint-plugin": "^28.2.0",
+		"@wordpress/eslint-plugin": "^30.0.1",
 		"@wordpress/prettier-config": "^5.2.0",
 		"@wordpress/scripts": "^38.0.1",
 		"copy-webpack-plugin": "^14.0.0",
